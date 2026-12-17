@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.full_name }} - Eternal Bond{% endblock %}
+
+{% block content %}
+<div class="container profile-view-container fade-in">
+    
+    <div class="profile-breadcrumb mb-4">
+        <a href="{{ url_for('dashboard') }}"><i class="fa-solid fa-house"></i> Home</a> &gt; 
+        <a href="{{ url_for('matches') }}">Matches</a> &gt; 
+        <span>{{ profile.full_name }}</span>
+    </div>
+
+    <div class="profile-main-layout">
+        
+        <!-- Left Column: Primary Identity & Controls -->
+        <div class="profile-left-column">
+            <div class="glass-card profile-intro-card text-center">
+                {% if profile.profile_pic %}
+                    <div class="avatar-xl mx-auto profile-pic-xl">
+                        <img src="{{ url_for('static', filename=profile.profile_pic) }}" alt="{{ profile.full_name }}">
+                    </div>
+                {% else %}
+                    <div class="avatar-xl mx-auto" style="background-color: {{ profile.avatar_color }}">
+                        {{ profile.avatar_text }}
+                    </div>
+                {% endif %}
+                
+                <h2 class="mt-3">{{ profile.full_name }}</h2>
+                <p class="profile-summary-meta">
+                    {{ profile.dob|calculate_age }} yrs • {{ profile.marital_status }}
+                </p>
+                <p class="profile-location"><i class="fa-solid fa-location-dot gold-accent"></i> {{ profile.city }}, {{ profile.country }}</p>
+                
+                <div class="compatibility-circle-indicator mx-auto my-3">
+                    <span class="circle-score">{{ compatibility }}%</span>
+                    <span class="circle-lbl">Compatibility</span>
+                </div>
+                
+                <div class="divider my-3"></div>
+                
+                <!-- Action Controls -->
+                <div class="profile-quick-action" id="profile-action-wrapper-{{ profile.user_id }}">
+                    {% if is_blocked_by_me %}
+                        <div class="alert alert-warning text-sm py-2 mb-3">
+                            <i class="fa-solid fa-ban"></i> You have blocked this account.
+                        </div>
+                        <button class="btn btn-outline btn-block" onclick="toggleBlock({{ profile.user_id }}, 'unblock')">
+                            <i class="fa-solid fa-unlock"></i> Unblock Account
+                        </button>
+                    {% else %}
+                        {% if connection_status == 'none' %}
+                            <button class="btn btn-primary btn-block btn-lg" onclick="expressInterest({{ profile.user_id }}, 'send')">
+                                <i class="fa-solid fa-heart"></i> Express Interest
+                            </button>
+                        {% elif connection_status == 'pending' %}
+                            {% if is_sender %}
+                                <button class="btn btn-outline-secondary btn-block btn-lg" disabled>
+                                    <i class="fa-solid fa-hourglass-half"></i> Request Pending
+                                </button>
+                            {% else %}
+                                <button class="btn btn-gold btn-block btn-lg" onclick="expressInterest({{ profile.user_id }}, 'accept')">
+                                    <i class="fa-solid fa-check"></i> Accept Interest
+                                </button>
+                            {% endif %}
+                        {% elif connection_status == 'accepted' %}
+                            <div class="connection-active-badge mb-3">
+                                <i class="fa-solid fa-circle-check text-success"></i> Connected Profile
+                            </div>
+                            <a href="{{ url_for('connections') }}" class="btn btn-success btn-block mb-2">
+                                <i class="fa-solid fa-comments"></i> Send Message
+                            </a>
+                            <button class="btn btn-outline-danger btn-block btn-sm" onclick="disconnectConnection({{ profile.user_id }})">
+                                <i class="fa-solid fa-user-xmark"></i> Remove Connection
+                            </button>
+                        {% endif %}
+
+                        <div class="mt-3">
+                            <button class="btn btn-link text-danger text-sm" onclick="blockCurrentProfile({{ profile.user_id }})">
+                                <i class="fa-solid fa-ban"></i> Block this Member
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Core Specs Card -->
+            <div class="glass-card profile-spec-card mt-4">
+                <h3>Key Attributes</h3>
+                <div class="divider mb-3"></div>
+                <ul class="spec-list">
+                    <li><span>Religion:</span> <strong>{{ profile.religion }}</strong></li>
+                    <li><span>Mother Tongue:</span> <strong>{{ profile.mother_tongue }}</strong></li>
+                    <li><span>Height:</span> <strong>{{ profile.height if profile.height else 'N/A' }} cm</strong></li>
+                    <li><span>Profile ID:</span> <strong>EB-{{ profile.user_id }}024</strong></li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Right Column: Biography, Photos, Education & Lifestyle -->
+        <div class="profile-right-column">
+            
+            <div class="glass-card profile-details-panel">
+                <h3>About Me</h3>
+                <div class="divider mb-3"></div>
+                <p class="profile-bio-text">
+                    {{ profile.bio if profile.bio else 'No biography shared yet.' }}
+                </p>
+            </div>
+            
+            {% if profile.photo1 or profile.photo2 or profile.photo3 or profile.photo4 or profile.photo5 %}
+            <div class="glass-card profile-details-panel mt-4">
+                <h3><i class="fa-solid fa-images gold-accent"></i> Photo Showcase</h3>
+                <div class="divider mb-3"></div>
+                <div class="profile-gallery-grid">
+                    {% for i in range(1, 6) %}
+                        {% set photo_field = 'photo' ~ i %}
+                        {% set photo_val = profile[photo_field] %}
+                        {% if photo_val %}
+                            <div class="gallery-photo-item" onclick="openLightbox('{{ url_for('static', filename=photo_val) }}')">
+                                <img src="{{ url_for('static', filename=photo_val) }}" alt="Photo {{ i }}">
+                                <div class="photo-overlay"><i class="fa-solid fa-expand"></i></div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="glass-card profile-details-panel mt-4">
+                <h3><i class="fa-solid fa-graduation-cap gold-accent"></i> Education & Profession</h3>
+                <div class="divider mb-3"></div>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Highest Qualification</label>
+                        <p>{{ profile.education or 'Not Specified' }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Current Profession</label>
+                        <p>{{ profile.profession or 'Not Specified' }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Annual Compensation</label>
+                        <p>{{ profile.income|format_currency }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card profile-details-panel mt-4">
+                <h3><i class="fa-solid fa-leaf gold-accent"></i> Lifestyle & Daily Routine</h3>
+                <div class="divider mb-3"></div>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Dietary Choice</label>
+                        <p>{{ profile.lifestyle_veg or 'Vegetarian' }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Social Drinking</label>
+                        <p>{{ profile.lifestyle_drink or 'No' }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Smoking</label>
+                        <p>{{ profile.lifestyle_smoke or 'No' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<div id="gallery-lightbox" class="lightbox-modal" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="lightbox-content" id="lightbox-img" onclick="event.stopPropagation()">
+</div>
+{% endblock %}

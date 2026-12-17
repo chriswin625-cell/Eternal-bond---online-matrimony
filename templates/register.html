@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - Eternal Bond Matrimony{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card-wrapper register-wrapper fade-in-up">
+        <div class="glass-card auth-card register-card">
+            <div class="auth-header">
+                <i class="fa-solid fa-ring gold-accent auth-icon"></i>
+                <h2>Create Your Profile</h2>
+                <p>Register free to search matches, send requests & chat</p>
+            </div>
+            
+            <form action="{{ url_for('register') }}" method="POST" class="auth-form register-form">
+                
+                <div class="form-grid">
+                    <!-- Column 1: Credentials & Core Info -->
+                    <div class="form-column">
+                        <h4 class="form-section-title"><i class="fa-solid fa-user-lock gold-accent"></i> Credentials & Security</h4>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" placeholder="e.g. yourname@example.com" required class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password <span class="required">*</span></label>
+                            <input type="password" id="password" name="password" placeholder="At least 6 characters" required class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="security_question"><i class="fa-solid fa-circle-question gold-accent"></i> Password Recovery Question <span class="required">*</span></label>
+                            <select id="security_question" name="security_question" class="form-control">
+                                <option value="What was the name of your first school?">What was the name of your first school?</option>
+                                <option value="In what city were you born?">In what city were you born?</option>
+                                <option value="What is the name of your favorite childhood book?">What is the name of your favorite childhood book?</option>
+                                <option value="What was the model of your first car or bike?">What was the model of your first car or bike?</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="security_answer">Security Answer <span class="required">*</span></label>
+                            <input type="text" id="security_answer" name="security_answer" placeholder="Your secret answer (used if you forget password)" required class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="full_name">Full Name <span class="required">*</span></label>
+                            <input type="text" id="full_name" name="full_name" placeholder="First & Last Name" required class="form-control">
+                        </div>
+                        
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="gender">Gender <span class="required">*</span></label>
+                                <select id="gender" name="gender" required class="form-control">
+                                    <option value="">Select...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="dob">Date of Birth <span class="required">*</span></label>
+                                <input type="date" id="dob" name="dob" required class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2: Personal & Matrimonial Details -->
+                    <div class="form-column">
+                        <h4 class="form-section-title"><i class="fa-solid fa-circle-info gold-accent"></i> Background & Lifestyle</h4>
+                        
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="religion">Religion <span class="required">*</span></label>
+                                <select id="religion" name="religion" required class="form-control">
+                                    <option value="">Select...</option>
+                                    <option value="Hindu">Hindu</option>
+                                    <option value="Muslim">Muslim</option>
+                                    <option value="Christian">Christian</option>
+                                    <option value="Sikh">Sikh</option>
+                                    <option value="Jain">Jain</option>
+                                    <option value="Buddhist">Buddhist</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="mother_tongue">Mother Tongue <span class="required">*</span></label>
+                                <select id="mother_tongue" name="mother_tongue" required class="form-control">
+                                    <option value="">Select...</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Gujarati">Gujarati</option>
+                                    <option value="Punjabi">Punjabi</option>
+                                    <option value="Bengali">Bengali</option>
+                                    <option value="Tamil">Tamil</option>
+                                    <option value="Telugu">Telugu</option>
+                                    <option value="Marathi">Marathi</option>
+                                    <option value="Kannada">Kannada</option>
+                                    <option value="Malayalam">Malayalam</option>
+                                    <option value="Urdu">Urdu</option>
+                                    <option value="English">English</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="city">City <span class="required">*</span></label>
+                                <input type="text" id="city" name="city" placeholder="e.g. Mumbai, Bangalore" required class="form-control">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="profession">Profession</label>
+                                <input type="text" id="profession" name="profession" placeholder="e.g. Software Engineer" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="income">Annual Income (INR/Year)</label>
+                            <select id="income" name="income" class="form-control">
+                                <option value="0">Prefer not to say</option>
+                                <option value="600000">₹ 6 Lakhs/Yr</option>
+                                <option value="1200000">₹ 12 Lakhs/Yr</option>
+                                <option value="1800000">₹ 18 Lakhs/Yr</option>
+                                <option value="2500000">₹ 25 Lakhs/Yr</option>
+                                <option value="3500000">₹ 35+ Lakhs/Yr</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bio">About Yourself</label>
+                            <textarea id="bio" name="bio" placeholder="Describe your background, personality, and partner expectations..." class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="terms-accept">
+                    <input type="checkbox" id="terms" required checked>
+                    <label for="terms">I confirm that all details provided are accurate for matrimonial matchmaking.</label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-3">
+                    <i class="fa-solid fa-user-plus"></i> Complete Free Registration
+                </button>
+            </form>
+            
+            <div class="auth-footer text-center">
+                <p>Already have an account? <a href="{{ url_for('login') }}" class="gold-text">Sign In Here <i class="fa-solid fa-arrow-right"></i></a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

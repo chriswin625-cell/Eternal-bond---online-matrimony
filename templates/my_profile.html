@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile & Preferences - Eternal Bond{% endblock %}
+
+{% block content %}
+<div class="container profile-edit-container fade-in">
+    <div class="page-header mb-4">
+        <h2>My Account & <span class="gold-text">Preferences Settings</span></h2>
+        <p>Keep your profile complete to improve matchmaking accuracy and compatibility metrics.</p>
+    </div>
+
+    <form action="{{ url_for('my_profile') }}" method="POST" enctype="multipart/form-data" class="profile-edit-form">
+        <div class="profile-edit-layout">
+            
+            <!-- Left Side: Profile and Lifestyle -->
+            <div class="edit-left-column">
+                <div class="glass-card form-panel">
+                    <h3><i class="fa-solid fa-user-gear gold-accent"></i> Personal Details</h3>
+                    <div class="divider mb-3"></div>
+                    
+                    <div class="form-group">
+                        <label for="full_name">Full Name</label>
+                        <input type="text" id="full_name" name="full_name" value="{{ profile.full_name }}" required class="form-control">
+                    </div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="marital_status">Marital Status</label>
+                            <select id="marital_status" name="marital_status" class="form-control">
+                                <option value="Never Married" {% if profile.marital_status == 'Never Married' %}selected{% endif %}>Never Married</option>
+                                <option value="Awaiting Divorce" {% if profile.marital_status == 'Awaiting Divorce' %}selected{% endif %}>Awaiting Divorce</option>
+                                <option value="Divorced" {% if profile.marital_status == 'Divorced' %}selected{% endif %}>Divorced</option>
+                                <option value="Widowed" {% if profile.marital_status == 'Widowed' %}selected{% endif %}>Widowed</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="height">Height (in cm)</label>
+                            <input type="number" id="height" name="height" value="{{ profile.height }}" step="0.1" placeholder="e.g. 175" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="education">Highest Education</label>
+                            <input type="text" id="education" name="education" value="{{ profile.education or '' }}" placeholder="e.g. B.Tech, MBA" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="profession">Profession</label>
+                            <input type="text" id="profession" name="profession" value="{{ profile.profession or '' }}" placeholder="e.g. Software Engineer" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="income">Annual Income (INR)</label>
+                            <input type="number" id="income" name="income" value="{{ profile.income or 0 }}" placeholder="e.g. 1200000" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="city">City Location</label>
+                            <input type="text" id="city" name="city" value="{{ profile.city }}" required class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio">Biography / About Yourself</label>
+                        <textarea id="bio" name="bio" class="form-control" rows="4" placeholder="Share your qualities, education family values and hobbies...">{{ profile.bio or '' }}</textarea>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label><i class="fa-solid fa-shield-halved gold-accent"></i> Account Recovery Question</label>
+                        <select name="security_question" class="form-control mb-2">
+                            <option value="What was the name of your first school?" {% if user_sec and user_sec.security_question == 'What was the name of your first school?' %}selected{% endif %}>What was the name of your first school?</option>
+                            <option value="In what city were you born?" {% if user_sec and user_sec.security_question == 'In what city were you born?' %}selected{% endif %}>In what city were you born?</option>
+                            <option value="What is the name of your favorite childhood book?" {% if user_sec and user_sec.security_question == 'What is the name of your favorite childhood book?' %}selected{% endif %}>What is the name of your favorite childhood book?</option>
+                            <option value="What was the model of your first car or bike?" {% if user_sec and user_sec.security_question == 'What was the model of your first car or bike?' %}selected{% endif %}>What was the model of your first car or bike?</option>
+                        </select>
+                        <input type="text" name="security_answer" placeholder="Enter new answer (leave blank to keep current)" class="form-control">
+                    </div>
+                </div>
+
+                <!-- Lifestyle & Habits -->
+                <div class="glass-card form-panel mt-4">
+                    <h3><i class="fa-solid fa-utensils gold-accent"></i> Lifestyle Details</h3>
+                    <div class="divider mb-3"></div>
+                    
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="lifestyle_veg">Dietary Choice</label>
+                            <select id="lifestyle_veg" name="lifestyle_veg" class="form-control">
+                                <option value="Vegetarian" {% if profile.lifestyle_veg == 'Vegetarian' %}selected{% endif %}>Vegetarian</option>
+                                <option value="Non-Vegetarian" {% if profile.lifestyle_veg == 'Non-Vegetarian' %}selected{% endif %}>Non-Vegetarian</option>
+                                <option value="Eggetarian" {% if profile.lifestyle_veg == 'Eggetarian' %}selected{% endif %}>Eggetarian</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lifestyle_drink">Drinking Habits</label>
+                            <select id="lifestyle_drink" name="lifestyle_drink" class="form-control">
+                                <option value="No" {% if profile.lifestyle_drink == 'No' %}selected{% endif %}>No</option>
+                                <option value="Socially" {% if profile.lifestyle_drink == 'Socially' %}selected{% endif %}>Socially</option>
+                                <option value="Yes" {% if profile.lifestyle_drink == 'Yes' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lifestyle_smoke">Smoking Habits</label>
+                            <select id="lifestyle_smoke" name="lifestyle_smoke" class="form-control">
+                                <option value="No" {% if profile.lifestyle_smoke == 'No' %}selected{% endif %}>No</option>
+                                <option value="Occasional" {% if profile.lifestyle_smoke == 'Occasional' %}selected{% endif %}>Occasional</option>
+                                <option value="Yes" {% if profile.lifestyle_smoke == 'Yes' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photos & Media Panel -->
+                <div class="glass-card form-panel mt-4">
+                    <h3><i class="fa-solid fa-images gold-accent"></i> Photos & Media</h3>
+                    <div class="divider mb-3"></div>
+                    <p class="tab-subtitle mb-4">Upload a high-quality profile picture and up to 5 gallery photos to showcase your lifestyle.</p>
+                    
+                    <div class="photo-upload-container">
+                        <!-- Main Profile Photo -->
+                        <div class="profile-pic-upload-section mb-4">
+                            <label class="form-label d-block mb-2">Main Profile Picture</label>
+                            <div class="profile-pic-upload-wrapper">
+                                <div class="profile-pic-preview-box" id="profile_pic_preview" style="background-color: {{ profile.avatar_color }}">
+                                    {% if profile.profile_pic %}
+                                        <img src="{{ url_for('static', filename=profile.profile_pic) }}" alt="Profile Pic">
+                                    {% else %}
+                                        <span>{{ profile.avatar_text }}</span>
+                                    {% endif %}
+                                    <div class="upload-hover-overlay">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Upload</span>
+                                    </div>
+                                </div>
+                                <input type="file" name="profile_pic" id="profile_pic_input" accept="image/*" class="file-input-hidden" onchange="previewImage(this, 'profile_pic_preview')">
+                                <div class="upload-instructions">
+                                    <p class="text-sm">Click the circle to upload your primary face photo.</p>
+                                    <p class="text-xs text-muted">Supports JPG, PNG, GIF. Max size 5MB.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Gallery Photos (5 slots) -->
+                        <label class="form-label d-block mb-3">Gallery Photos (Max 5)</label>
+                        <div class="gallery-upload-grid">
+                            {% for i in range(1, 6) %}
+                                {% set photo_field = 'photo' ~ i %}
+                                {% set photo_val = profile[photo_field] %}
+                                <div class="gallery-upload-card">
+                                    <div class="gallery-preview-box" id="photo{{ i }}_preview">
+                                        {% if photo_val %}
+                                            <img src="{{ url_for('static', filename=photo_val) }}" alt="Gallery {{ i }}">
+                                            <div class="upload-hover-overlay">
+                                                <i class="fa-solid fa-pen"></i>
+                                                <span>Change</span>
+                                            </div>
+                                        {% else %}
+                                            <div class="gallery-empty-state">
+                                                <i class="fa-solid fa-plus"></i>
+                                                <span>Add Photo</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <input type="file" name="photo{{ i }}" id="photo{{ i }}_input" accept="image/*" class="file-input-hidden" onchange="previewImage(this, 'photo{{ i }}_preview', true)">
+                                    <span class="gallery-slot-label">Photo {{ i }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side: Partner Preferences -->
+            <div class="edit-right-column">
+                <div class="glass-card form-panel height-full">
+                    <h3><i class="fa-solid fa-heart-circle-check gold-accent"></i> Partner Preferences</h3>
+                    <div class="divider mb-3"></div>
+                    
+                    <div class="form-group">
+                        <label>Preferred Age Range</label>
+                        <div class="filter-row-2">
+                            <div class="form-group">
+                                <label class="label-sub" for="pref_min_age">Min Age</label>
+                                <input type="number" id="pref_min_age" name="pref_min_age" value="{{ preferences.min_age if preferences else 18 }}" min="18" max="70" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="label-sub" for="pref_max_age">Max Age</label>
+                                <input type="number" id="pref_max_age" name="pref_max_age" value="{{ preferences.max_age if preferences else 70 }}" min="18" max="70" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pref_religion">Preferred Religion</label>
+                        <select id="pref_religion" name="pref_religion" class="form-control">
+                            <option value="Any" {% if not preferences or preferences.religion == 'Any' %}selected{% endif %}>Any Religion</option>
+                            <option value="Hindu" {% if preferences and preferences.religion == 'Hindu' %}selected{% endif %}>Hindu</option>
+                            <option value="Muslim" {% if preferences and preferences.religion == 'Muslim' %}selected{% endif %}>Muslim</option>
+                            <option value="Christian" {% if preferences and preferences.religion == 'Christian' %}selected{% endif %}>Christian</option>
+                            <option value="Sikh" {% if preferences and preferences.religion == 'Sikh' %}selected{% endif %}>Sikh</option>
+                            <option value="Jain" {% if preferences and preferences.religion == 'Jain' %}selected{% endif %}>Jain</option>
+                            <option value="Buddhist" {% if preferences and preferences.religion == 'Buddhist' %}selected{% endif %}>Buddhist</option>
+                            <option value="Other" {% if preferences and preferences.religion == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pref_mother_tongue">Preferred Mother Tongue</label>
+                        <select id="pref_mother_tongue" name="pref_mother_tongue" class="form-control">
+                            <option value="Any" {% if not preferences or preferences.mother_tongue == 'Any' %}selected{% endif %}>Any Mother Tongue</option>
+                            <option value="Hindi" {% if preferences and preferences.mother_tongue == 'Hindi' %}selected{% endif %}>Hindi</option>
+                            <option value="English" {% if preferences and preferences.mother_tongue == 'English' %}selected{% endif %}>English</option>
+                            <option value="Bengali" {% if preferences and preferences.mother_tongue == 'Bengali' %}selected{% endif %}>Bengali</option>
+                            <option value="Telugu" {% if preferences and preferences.mother_tongue == 'Telugu' %}selected{% endif %}>Telugu</option>
+                            <option value="Marathi" {% if preferences and preferences.mother_tongue == 'Marathi' %}selected{% endif %}>Marathi</option>
+                            <option value="Tamil" {% if preferences and preferences.mother_tongue == 'Tamil' %}selected{% endif %}>Tamil</option>
+                            <option value="Urdu" {% if preferences and preferences.mother_tongue == 'Urdu' %}selected{% endif %}>Urdu</option>
+                            <option value="Gujarati" {% if preferences and preferences.mother_tongue == 'Gujarati' %}selected{% endif %}>Gujarati</option>
+                            <option value="Kannada" {% if preferences and preferences.mother_tongue == 'Kannada' %}selected{% endif %}>Kannada</option>
+                            <option value="Malayalam" {% if preferences and preferences.mother_tongue == 'Malayalam' %}selected{% endif %}>Malayalam</option>
+                            <option value="Punjabi" {% if preferences and preferences.mother_tongue == 'Punjabi' %}selected{% endif %}>Punjabi</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pref_min_income">Min Annual Partner Income (INR)</label>
+                        <select id="pref_min_income" name="pref_min_income" class="form-control">
+                            <option value="0" {% if not preferences or preferences.min_income == 0 %}selected{% endif %}>Any Income level</option>
+                            <option value="300000" {% if preferences and preferences.min_income == 300000 %}selected{% endif %}>₹ 3 Lakhs/Yr & above</option>
+                            <option value="600000" {% if preferences and preferences.min_income == 600000 %}selected{% endif %}>₹ 6 Lakhs/Yr & above</option>
+                            <option value="1000000" {% if preferences and preferences.min_income == 1000000 %}selected{% endif %}>₹ 10 Lakhs/Yr & above</option>
+                            <option value="1500000" {% if preferences and preferences.min_income == 1500000 %}selected{% endif %}>₹ 15 Lakhs/Yr & above</option>
+                            <option value="2000000" {% if preferences and preferences.min_income == 2000000 %}selected{% endif %}>₹ 20 Lakhs/Yr & above</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pref_city">Preferred City/Location</label>
+                        <input type="text" id="pref_city" name="pref_city" value="{{ preferences.city if preferences else 'Any' }}" class="form-control" placeholder="e.g. Mumbai, or Any">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Profile & Preferences
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </form>
+</div>
+{% endblock %}

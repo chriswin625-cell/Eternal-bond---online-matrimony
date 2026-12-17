@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Portal - Eternal Bond{% endblock %}
+
+{% block content %}
+<div class="container admin-container fade-in">
+    
+    <!-- Portal Header -->
+    <div class="admin-header-panel glass-card mb-4">
+        <div class="admin-header-title">
+            <h2><i class="fa-solid fa-shield-halved gold-accent"></i> Platform Administration</h2>
+            <p>Database management, account moderation, verification, and member helpdesk.</p>
+        </div>
+        <div class="admin-header-badge">
+            <span class="badge badge-admin"><i class="fa-solid fa-crown"></i> Super Admin</span>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards -->
+    <div class="admin-kpi-grid mb-4">
+        <div class="glass-card kpi-card">
+            <div class="kpi-icon text-gold"><i class="fa-solid fa-users"></i></div>
+            <div class="kpi-details">
+                <h3>{{ total_users }}</h3>
+                <p>Total Members</p>
+            </div>
+        </div>
+        
+        <div class="glass-card kpi-card">
+            <div class="kpi-icon text-success"><i class="fa-solid fa-user-check"></i></div>
+            <div class="kpi-details">
+                <h3>{{ active_users }}</h3>
+                <p>Active Accounts</p>
+            </div>
+        </div>
+        
+        <div class="glass-card kpi-card">
+            <div class="kpi-icon text-danger"><i class="fa-solid fa-user-slash"></i></div>
+            <div class="kpi-details">
+                <h3>{{ frozen_users }}</h3>
+                <p>Frozen Accounts</p>
+            </div>
+        </div>
+        
+        <div class="glass-card kpi-card">
+            <div class="kpi-icon text-pink"><i class="fa-solid fa-heart"></i></div>
+            <div class="kpi-details">
+                <h3>{{ total_conns }}</h3>
+                <p>Mutual Matches</p>
+            </div>
+        </div>
+
+        <div class="glass-card kpi-card">
+            <div class="kpi-icon text-blue"><i class="fa-solid fa-comments"></i></div>
+            <div class="kpi-details">
+                <h3>{{ total_msgs }}</h3>
+                <p>Total Messages</p>
+            </div>
+        </div>
+
+        <div class="glass-card kpi-card">
+            <div class="kpi-icon text-warning"><i class="fa-solid fa-shield-virus"></i></div>
+            <div class="kpi-details">
+                <h3>{{ total_blocks }}</h3>
+                <p>Block Records</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Administrative Workspace Navigation Tabs -->
+    <div class="glass-card admin-workspace-card">
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchAdminTab('users-tab')">
+                <i class="fa-solid fa-users-gear"></i> Member Accounts ({{ users_list|length }})
+            </button>
+            <button class="tab-btn" onclick="switchAdminTab('create-user-tab')">
+                <i class="fa-solid fa-user-plus"></i> Create Member
+            </button>
+            <button class="tab-btn" onclick="switchAdminTab('support-tab')">
+                <i class="fa-solid fa-headset"></i> Support Desk ({{ support_threads|length }})
+            </button>
+        </div>
+
+        <div class="tab-content-wrapper p-4">
+            
+            <!-- Tab 1: Member Accounts Directory -->
+            <div class="tab-content active" id="users-tab">
+                
+                <!-- Search & Filters Toolbar -->
+                <form method="GET" action="{{ url_for('admin_dashboard') }}" class="admin-filters-bar mb-4">
+                    <div class="filter-input-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" name="search" value="{{ filters.search }}" placeholder="Search by name, email, or city..." class="form-control">
+                    </div>
+                    
+                    <select name="status" class="form-control filter-select">
+                        <option value="">All Statuses</option>
+                        <option value="Active" {% if filters.status == 'Active' %}selected{% endif %}>Active Only</option>
+                        <option value="Frozen" {% if filters.status == 'Frozen' %}selected{% endif %}>Frozen Only</option>
+                    </select>
+
+                    <select name="gender" class="form-control filter-select">
+                        <option value="">All Genders</option>
+                        <option value="Male" {% if filters.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if filters.gender == 'Female' %}selected{% endif %}>Female</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">Reset</a>
+                </form>
+
+                <!-- Users Table -->
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Member Profile</th>
+                                <th>Gender</th>
+                                <th>Location</th>
+                                <th>Profession</th>
+                                <th>Status</th>
+                                <th class="text-right">Administrative Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users_list %}
+                            <tr>
+                                <td><strong>#{{ u.id }}</strong></td>
+                                <td>
+                                    <div class="table-user-cell">
+                                        {% if u.profile_pic %}
+                                            <div class="avatar-xs profile-pic-avatar">
+                                                <img src="{{ url_for('static', filename=u.profile_pic) }}" alt="{{ u.full_name }}">
+                                            </div>
+                                        {% else %}
+                                            <div class="avatar-xs" style="background-color: {{ u.avatar_color or '#475569' }}">
+                                                {{ u.avatar_text or 'EB' }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="table-user-meta">
+                                            <a href="{{ url_for('view_profile', target_user_id=u.id) }}" class="user-cell-name">{{ u.full_name or 'Incomplete' }}</a>
+                                            <small class="user-cell-email">{{ u.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ u.gender or 'N/A' }}</td>
+                                <td>{{ u.city or 'N/A' }}</td>
+                                <td>{{ u.profession or 'N/A' }}</td>
+                                <td>
+                                    {% if u.status == 'Active' %}
+                                        <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Active</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fa-solid fa-snowflake"></i> Frozen</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="table-actions-group">
+                                        <!-- Toggle Status (Freeze / Unfreeze) -->
+                                        <form method="POST" action="{{ url_for('admin_toggle_status', uid=u.id) }}" style="display:inline;" onsubmit="return confirm('Toggle account status for {{ u.full_name }}?')">
+                                            {% if u.status == 'Active' %}
+                                                <button type="submit" class="btn btn-outline-warning btn-xs" title="Freeze this Account">
+                                                    <i class="fa-solid fa-snowflake"></i> Freeze
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-outline-success btn-xs" title="Activate Account">
+                                                    <i class="fa-solid fa-fire"></i> Unfreeze
+                                                </button>
+                                            {% endif %}
+                                        </form>
+
+                                        <!-- Password Reset Prompt -->
+                                        <button class="btn btn-outline btn-xs" onclick="openAdminResetModal({{ u.id }}, '{{ u.full_name }}')" title="Change Password">
+                                            <i class="fa-solid fa-key"></i> Reset
+                                        </button>
+
+                                        <!-- View Profile -->
+                                        <a href="{{ url_for('view_profile', target_user_id=u.id) }}" class="btn btn-outline btn-xs" title="View Full Profile">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+
+                                        <!-- Delete Account -->
+                                        <form method="POST" action="{{ url_for('admin_delete_user', uid=u.id) }}" style="display:inline;" onsubmit="return confirm('Permanently delete account #{{ u.id }} and all associated data?')">
+                                            <button type="submit" class="btn btn-outline-danger btn-xs" title="Delete Account">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    No accounts match your current filter criteria.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: Create Account Manually -->
+            <div class="tab-content" id="create-user-tab">
+                <div class="tab-headline mb-3">
+                    <h3>Provision Member Account</h3>
+                    <p class="tab-subtitle">Directly register a member profile into the matrimonial system.</p>
+                </div>
+                <div class="divider mb-4"></div>
+
+                <form action="{{ url_for('admin_create_user') }}" method="POST" class="admin-create-form">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" name="email" required placeholder="user@example.com" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Password *</label>
+                            <input type="password" name="password" required placeholder="Temporary password" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>Full Legal Name *</label>
+                            <input type="text" name="full_name" required placeholder="First and last name" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender *</label>
+                            <select name="gender" required class="form-control">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>Date of Birth *</label>
+                            <input type="date" name="dob" required class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Religion *</label>
+                            <input type="text" name="religion" required placeholder="e.g. Hindu, Sikh, Muslim" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Mother Tongue *</label>
+                            <input type="text" name="mother_tongue" required placeholder="e.g. Hindi, Tamil, Bengali" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>City *</label>
+                            <input type="text" name="city" required placeholder="e.g. Mumbai, Delhi, Bangalore" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Profession</label>
+                            <input type="text" name="profession" placeholder="e.g. Software Engineer" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Annual Income (INR)</label>
+                            <input type="number" name="income" placeholder="e.g. 1500000" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Member Biography</label>
+                        <textarea name="bio" rows="3" placeholder="Brief self-introduction and partner expectations..." class="form-control"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-user-plus"></i> Create User Account
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tab 3: Member Support Desk & Live Chat -->
+            <div class="tab-content" id="support-tab">
+                <div class="tab-headline mb-3">
+                    <h3>Member Support Conversations</h3>
+                    <p class="tab-subtitle">Inquiries, questions, and verification requests sent directly to the Admin Helpdesk.</p>
+                </div>
+                <div class="divider mb-4"></div>
+
+                <div class="admin-support-layout">
+                    <!-- Threads list -->
+                    <div class="admin-support-threads">
+                        {% if support_threads %}
+                            {% for thread in support_threads %}
+                            <div class="admin-thread-item" onclick="openAdminSupportChat({{ thread.id }}, '{{ thread.full_name }}', '{{ thread.avatar_text }}', '{{ thread.avatar_color }}')">
+                                <div class="avatar-sm" style="background-color: {{ thread.avatar_color or '#475569' }}">
+                                    {{ thread.avatar_text or 'EB' }}
+                                </div>
+                                <div class="thread-info">
+                                    <div class="thread-name-line">
+                                        <h4>{{ thread.full_name }}</h4>
+                                        <small>{{ thread.last_msg_time.strftime("%d %b, %H:%M") if thread.last_msg_time else '' }}</small>
+                                    </div>
+                                    <p class="thread-snippet">{{ thread.last_msg or 'No messages yet' }}</p>
+                                </div>
+                                {% if thread.unread and thread.unread > 0 %}
+                                    <span class="badge badge-msg">{{ thread.unread }}</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="fa-solid fa-headset fa-2x mb-2 d-block"></i>
+                                <p>No member support messages received yet.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Live Chat Panel -->
+                    <div class="admin-support-window glass-card">
+                        <div id="admin-chat-empty" class="text-center py-5">
+                            <i class="fa-solid fa-comments text-gold fa-2x mb-2 d-block"></i>
+                            <p>Select any member conversation from the list to reply.</p>
+                        </div>
+
+                        <div id="admin-chat-panel" class="hidden">
+                            <div class="admin-chat-header">
+                                <h4 id="admin-chat-user-name">Member Name</h4>
+                                <a id="admin-chat-profile-link" href="#" class="btn btn-outline btn-xs" target="_blank">View Profile</a>
+                            </div>
+
+                            <div class="admin-chat-messages" id="admin-chat-messages-container">
+                                <!-- Messages injected dynamically -->
+                            </div>
+
+                            <form class="admin-chat-reply-form" onsubmit="sendAdminSupportReply(event)">
+                                <input type="hidden" id="admin-active-target-id" value="">
+                                <input type="text" id="admin-reply-input" placeholder="Type official administrator response..." required class="form-control">
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Password Reset Form -->
+<div id="admin-reset-modal" class="modal-overlay hidden">
+    <div class="modal-box glass-card">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-key gold-accent"></i> Reset Password</h3>
+            <button class="modal-close" onclick="closeAdminResetModal()">&times;</button>
+        </div>
+        <form id="admin-reset-form" method="POST" action="">
+            <p class="text-sm mb-3">Set a new password for <strong id="reset-modal-username">User</strong>:</p>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" name="new_password" required minlength="6" placeholder="Enter new password" class="form-control">
+            </div>
+            <div class="modal-footer mt-3">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminResetModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchAdminTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.admin-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById(tabId);
+    if (target) target.classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+function openAdminResetModal(userId, userName) {
+    const modal = document.getElementById('admin-reset-modal');
+    document.getElementById('reset-modal-username').innerText = userName;
+    document.getElementById('admin-reset-form').action = `/admin/user/${userId}/reset-password`;
+    modal.classList.remove('hidden');
+}
+
+function closeAdminResetModal() {
+    document.getElementById('admin-reset-modal').classList.add('hidden');
+}
+
+let adminPollInterval = null;
+function openAdminSupportChat(userId, userName, avatarText, avatarColor) {
+    if (adminPollInterval) clearInterval(adminPollInterval);
+    document.getElementById('admin-chat-empty').classList.add('hidden');
+    document.getElementById('admin-chat-panel').classList.remove('hidden');
+    document.getElementById('admin-chat-user-name').innerText = userName;
+    document.getElementById('admin-chat-profile-link').href = `/profile/${userId}`;
+    document.getElementById('admin-active-target-id').value = userId;
+
+    loadAdminMessages(userId);
+    adminPollInterval = setInterval(() => loadAdminMessages(userId, true), 3000);
+}
+
+function loadAdminMessages(userId, silent = false) {
+    fetch(`/api/chat?target_id=${userId}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const container = document.getElementById('admin-chat-messages-container');
+                container.innerHTML = '';
+                data.messages.forEach(m => {
+                    const bubble = document.createElement('div');
+                    bubble.className = `message-bubble ${m.sender_id == userId ? 'message-incoming' : 'message-outgoing'}`;
+                    bubble.innerHTML = `
+                        <div class="message-text">${m.message_text}</div>
+                        <span class="message-timestamp">${m.sent_at}</span>
+                    `;
+                    container.appendChild(bubble);
+                });
+                if (!silent) container.scrollTop = container.scrollHeight;
+            }
+        });
+}
+
+function sendAdminSupportReply(e) {
+    e.preventDefault();
+    const targetId = document.getElementById('admin-active-target-id').value;
+    const input = document.getElementById('admin-reply-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({target_id: parseInt(targetId), message_text: text})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            input.value = '';
+            loadAdminMessages(targetId);
+        } else {
+            alert(data.error || 'Failed to send message.');
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - Eternal Bond{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container fade-in">
+    <!-- Welcome Header Summary -->
+    <section class="dashboard-welcome-header glass-card">
+        <div class="welcome-user-info">
+            {% if my_profile and my_profile.profile_pic %}
+                <div class="avatar-lg profile-pic-avatar">
+                    <img src="{{ url_for('static', filename=my_profile.profile_pic) }}" alt="{{ my_profile.full_name }}">
+                </div>
+            {% else %}
+                <div class="avatar-lg" style="background-color: {{ my_profile.avatar_color if my_profile else '#B76E79' }}">
+                    {{ my_profile.avatar_text if my_profile else 'ME' }}
+                </div>
+            {% endif %}
+            <div class="welcome-text">
+                <h2>Namaste, <span class="gold-text-gradient">{{ session.get('full_name', 'User') }}</span></h2>
+                <p>Welcome to your personal matchmaking hub. Here are your personalized matches for today.</p>
+                <div class="user-meta-badges">
+                    <span class="badge badge-outline"><i class="fa-solid fa-location-dot"></i> {{ my_profile.city if my_profile else 'Not Set' }}</span>
+                    <span class="badge badge-outline"><i class="fa-solid fa-id-badge"></i> ID: EB-{{ session.get('user_id') }}098</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Completeness Circle Progress -->
+        <div class="completeness-card">
+            <div class="progress-radial-wrapper">
+                <svg class="progress-ring" width="80" height="80">
+                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                    <circle class="progress-ring__circle" stroke="#D4AF37" stroke-width="6" stroke-dasharray="213.63" stroke-dashoffset="{{ 213.63 - (213.63 * profile_completeness / 100) }}" fill="transparent" r="34" cx="40" cy="40"/>
+                </svg>
+                <span class="progress-text-percent">{{ profile_completeness }}%</span>
+            </div>
+            <div class="completeness-info">
+                <h4>Profile Complete</h4>
+                <a href="{{ url_for('my_profile') }}" class="gold-text link-sm">Edit Details <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Quick Cards -->
+    <section class="dashboard-stats-grid">
+        <div class="glass-card stat-mini-card">
+            <div class="stat-mini-icon text-pink"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-mini-info">
+                <h3>{{ total_matches_count }}</h3>
+                <p>Total Partner Matches</p>
+            </div>
+            <a href="{{ url_for('matches') }}" class="stat-mini-action"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        
+        <div class="glass-card stat-mini-card">
+            <div class="stat-mini-icon text-gold"><i class="fa-solid fa-handshake"></i></div>
+            <div class="stat-mini-info">
+                <h3>{{ active_connections_count }}</h3>
+                <p>Active Connections</p>
+            </div>
+            <a href="{{ url_for('connections') }}" class="stat-mini-action"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        
+        <div class="glass-card stat-mini-card">
+            <div class="stat-mini-icon text-blue"><i class="fa-solid fa-envelope-open-text"></i></div>
+            <div class="stat-mini-info">
+                <h3>{{ pending_requests_count }}</h3>
+                <p>Pending Requests</p>
+            </div>
+            <a href="{{ url_for('connections') }}" class="stat-mini-action"><i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- Main Dashboard Split Content -->
+    <div class="dashboard-main-grid">
+        
+        <!-- Left Side: Recommendations -->
+        <div class="dashboard-recommendations-panel">
+            <div class="panel-header mb-3">
+                <h3><i class="fa-solid fa-crown gold-accent"></i> Top Compatibility Matches</h3>
+                <a href="{{ url_for('matches') }}" class="btn btn-outline btn-sm">Explore All Matches</a>
+            </div>
+            
+            {% if recommendations %}
+                <div class="recommendations-grid">
+                    {% for rec in recommendations %}
+                    <div class="glass-card match-card" id="match-card-{{ rec.user_id }}">
+                        <div class="match-card-header">
+                            <!-- Circular Compatibility Ring -->
+                            <div class="compat-indicator" title="Compatibility Score">
+                                <span class="score-num">{{ rec.compatibility }}%</span>
+                                <span class="score-lbl">Match</span>
+                            </div>
+                            
+                            <!-- Profile Avatar -->
+                            {% if rec.profile_pic %}
+                                <div class="match-avatar profile-pic-avatar">
+                                    <img src="{{ url_for('static', filename=rec.profile_pic) }}" alt="{{ rec.full_name }}">
+                                </div>
+                            {% else %}
+                                <div class="match-avatar" style="background-color: {{ rec.avatar_color }}">
+                                    {{ rec.avatar_text }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="match-card-body">
+                            <h3>{{ rec.full_name }}</h3>
+                            <p class="match-age-profession">
+                                {{ rec.dob|calculate_age }} yrs • {{ rec.profession or 'N/A' }}
+                            </p>
+                            <p class="match-loc-lang">
+                                <i class="fa-solid fa-location-dot"></i> {{ rec.city }} • <i class="fa-solid fa-comments"></i> {{ rec.mother_tongue }}
+                            </p>
+                            
+                            <div class="match-meta-specs">
+                                <span><strong class="gold-text">Religion:</strong> {{ rec.religion }}</span>
+                                <span><strong class="gold-text">Income:</strong> {{ rec.income|format_currency }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="match-card-footer">
+                            <a href="{{ url_for('view_profile', target_user_id=rec.user_id) }}" class="btn btn-outline btn-sm">View Profile</a>
+                            
+                            <div class="interest-action-wrapper" id="interest-wrapper-{{ rec.user_id }}">
+                                {% if rec.connection_status == 'none' %}
+                                    <button class="btn btn-primary btn-sm express-interest-btn" onclick="expressInterest({{ rec.user_id }}, 'send')">
+                                        <i class="fa-solid fa-heart"></i> Connect
+                                    </button>
+                                {% elif rec.connection_status == 'pending' %}
+                                    {% if rec.is_sender %}
+                                        <button class="btn btn-outline-secondary btn-sm" disabled>
+                                            <i class="fa-solid fa-hourglass-half"></i> Pending
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-gold btn-sm" onclick="expressInterest({{ rec.user_id }}, 'accept')">
+                                            <i class="fa-solid fa-check"></i> Accept
+                                        </button>
+                                    {% endif %}
+                                {% elif rec.connection_status == 'accepted' %}
+                                    <a href="{{ url_for('connections') }}" class="btn btn-success btn-sm">
+                                        <i class="fa-solid fa-message"></i> Chat
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="glass-card empty-panel-card text-center">
+                    <i class="fa-solid fa-heart-crack empty-icon"></i>
+                    <p>No matches found matching your preferences. Try updating your partner preferences.</p>
+                    <a href="{{ url_for('my_profile') }}" class="btn btn-primary mt-2">Edit Preferences</a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Side: Action Center & Requests -->
+        <div class="dashboard-action-side">
+            
+            <!-- Connection Requests Section -->
+            <div class="glass-card requests-panel">
+                <h3>Incoming Requests</h3>
+                <div class="divider mb-3"></div>
+                
+                {% if incoming_interests %}
+                    <div class="requests-list">
+                        {% for req in incoming_interests %}
+                        <div class="request-item" id="request-item-{{ req.user_id }}">
+                            <div class="req-user-info">
+                                {% if req.profile_pic %}
+                                    <div class="avatar-sm profile-pic-avatar">
+                                        <img src="{{ url_for('static', filename=req.profile_pic) }}" alt="{{ req.full_name }}">
+                                    </div>
+                                {% else %}
+                                    <div class="avatar-sm" style="background-color: {{ req.avatar_color }}">
+                                        {{ req.avatar_text }}
+                                    </div>
+                                {% endif %}
+                                <div class="req-name-details">
+                                    <h4>{{ req.full_name }}</h4>
+                                    <p>{{ req.dob|calculate_age }} yrs • {{ req.city }} • {{ req.religion }}</p>
+                                </div>
+                            </div>
+                            <div class="req-actions">
+                                <button class="btn btn-icon btn-accept" onclick="expressInterest({{ req.user_id }}, 'accept', true)" title="Accept Interest">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                                <button class="btn btn-icon btn-decline" onclick="expressInterest({{ req.user_id }}, 'decline', true)" title="Decline Interest">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state text-center py-3">
+                        <i class="fa-solid fa-bell-slash text-muted mb-2 d-block"></i>
+                        <p class="text-sm text-muted">No new interest requests.</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Quick Tips Panel -->
+            <div class="glass-card tips-panel mt-4">
+                <h3><i class="fa-solid fa-lightbulb gold-accent"></i> Partner Search Tips</h3>
+                <div class="divider mb-3"></div>
+                <ul class="tips-list">
+                    <li><i class="fa-solid fa-check-double text-gold"></i> Fill out your <strong>Bio</strong> to increase profile views by 60%.</li>
+                    <li><i class="fa-solid fa-check-double text-gold"></i> Keep your partner preferences flexible to discover matches in nearby cities.</li>
+                    <li><i class="fa-solid fa-check-double text-gold"></i> Be the first to express interest; 70% of active marriages start with a quick connect request!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

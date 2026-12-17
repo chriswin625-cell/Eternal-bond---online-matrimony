@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+
+{% block title %}Connections & Messaging - Eternal Bond{% endblock %}
+
+{% block content %}
+<div class="container connections-container fade-in">
+    <div class="connections-page-layout">
+        
+        <!-- Left Side: Connection Manager Tabs -->
+        <div class="connections-list-panel glass-card">
+            
+            <div class="connections-tabs">
+                <button class="tab-btn active" onclick="switchTab('received-tab')">
+                    Received
+                    {% if received|length > 0 %}
+                        <span class="tab-badge">{{ received|length }}</span>
+                    {% endif %}
+                </button>
+                <button class="tab-btn" onclick="switchTab('sent-tab')">
+                    Sent
+                </button>
+                <button class="tab-btn" id="chats-tab-btn" onclick="switchTab('chats-tab')">
+                    Chats
+                    {% if connections|length > 0 %}
+                        <span class="tab-badge bg-gold">{{ connections|length }}</span>
+                    {% endif %}
+                </button>
+                <button class="tab-btn" onclick="switchTab('blocked-tab')">
+                    Blocked
+                    {% if blocked_users|length > 0 %}
+                        <span class="tab-badge bg-danger">{{ blocked_users|length }}</span>
+                    {% endif %}
+                </button>
+            </div>
+            
+            <div class="tab-content-wrapper">
+                
+                <!-- 1. Received Tab -->
+                <div class="tab-content active" id="received-tab">
+                    <div class="tab-headline">
+                        <h3>Incoming Requests</h3>
+                        <p class="tab-subtitle">Profiles who expressed interest in connecting with you.</p>
+                    </div>
+                    <div class="divider mb-3"></div>
+                    
+                    {% if received %}
+                        <div class="connection-items-list">
+                            {% for req in received %}
+                            <div class="connection-item-card" id="connection-received-{{ req.user_id }}">
+                                <div class="item-user-info">
+                                    {% if req.profile_pic %}
+                                        <div class="avatar-md profile-pic-avatar">
+                                            <img src="{{ url_for('static', filename=req.profile_pic) }}" alt="{{ req.full_name }}">
+                                        </div>
+                                    {% else %}
+                                        <div class="avatar-md" style="background-color: {{ req.avatar_color }}">
+                                            {{ req.avatar_text }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="item-name-details">
+                                        <h4><a href="{{ url_for('view_profile', target_user_id=req.user_id) }}" class="user-link">{{ req.full_name }}</a></h4>
+                                        <p>{{ req.age }} yrs • {{ req.city }} • {{ req.religion }}</p>
+                                        <p class="item-profession"><i class="fa-solid fa-briefcase"></i> {{ req.profession or 'Not Specified' }}</p>
+                                    </div>
+                                </div>
+                                <div class="item-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="expressInterest({{ req.user_id }}, 'accept')">
+                                        <i class="fa-solid fa-check"></i> Accept
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm btn-icon-only" onclick="expressInterest({{ req.user_id }}, 'decline')" title="Decline">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-tab-state text-center py-4">
+                            <i class="fa-solid fa-envelope-open empty-tab-icon"></i>
+                            <p>No incoming requests waiting for your approval.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- 2. Sent Tab -->
+                <div class="tab-content" id="sent-tab">
+                    <div class="tab-headline">
+                        <h3>Sent Invitations</h3>
+                        <p class="tab-subtitle">Profiles you have reached out to connect with.</p>
+                    </div>
+                    <div class="divider mb-3"></div>
+                    
+                    {% if sent %}
+                        <div class="connection-items-list">
+                            {% for req in sent %}
+                            <div class="connection-item-card" id="connection-sent-{{ req.user_id }}">
+                                <div class="item-user-info">
+                                    {% if req.profile_pic %}
+                                        <div class="avatar-md profile-pic-avatar">
+                                            <img src="{{ url_for('static', filename=req.profile_pic) }}" alt="{{ req.full_name }}">
+                                        </div>
+                                    {% else %}
+                                        <div class="avatar-md" style="background-color: {{ req.avatar_color }}">
+                                            {{ req.avatar_text }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="item-name-details">
+                                        <h4><a href="{{ url_for('view_profile', target_user_id=req.user_id) }}" class="user-link">{{ req.full_name }}</a></h4>
+                                        <p>{{ req.age }} yrs • {{ req.city }} • {{ req.religion }}</p>
+                                        <p class="item-profession"><i class="fa-solid fa-briefcase"></i> {{ req.profession or 'Not Specified' }}</p>
+                                    </div>
+                                </div>
+                                <div class="item-actions">
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="expressInterest({{ req.user_id }}, 'cancel')">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-tab-state text-center py-4">
+                            <i class="fa-solid fa-paper-plane empty-tab-icon"></i>
+                            <p>You haven't sent any invitations yet.</p>
+                            <a href="{{ url_for('matches') }}" class="btn btn-primary btn-sm mt-2">Explore Matches</a>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- 3. Chats / Active Connections Tab -->
+                <div class="tab-content" id="chats-tab">
+                    <div class="tab-headline">
+                        <h3>Conversations</h3>
+                        <p class="tab-subtitle">Mutual connections & direct platform support desk.</p>
+                    </div>
+                    <div class="divider mb-3"></div>
+                    
+                    <div class="chat-contacts-list">
+                        <!-- Pinned Official Admin Support Desk -->
+                        {% if admin_contact %}
+                        <div class="chat-contact-item support-contact-pinned" id="contact-item-{{ admin_contact.user_id }}" onclick="openChat({{ admin_contact.user_id }}, 'Helpdesk Support (Admin)', 'ADM', '#1E293B', '')">
+                            <div class="item-user-info">
+                                <div class="avatar-md support-avatar">
+                                    <i class="fa-solid fa-headset"></i>
+                                </div>
+                                <div class="item-name-details">
+                                    <h4>Helpdesk Support <span class="badge badge-admin-verified"><i class="fa-solid fa-shield-check"></i> Admin</span></h4>
+                                    <p class="text-gold">Direct help & inquiry chat</p>
+                                </div>
+                            </div>
+                            <div class="contact-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                        {% endif %}
+
+                        {% if connections %}
+                            {% for conn_profile in connections %}
+                            <div class="chat-contact-item" id="contact-item-{{ conn_profile.user_id }}" onclick="openChat({{ conn_profile.user_id }}, '{{ conn_profile.full_name }}', '{{ conn_profile.avatar_text }}', '{{ conn_profile.avatar_color }}', '{{ conn_profile.profile_pic or '' }}')">
+                                <div class="item-user-info">
+                                    {% if conn_profile.profile_pic %}
+                                        <div class="avatar-md profile-pic-avatar">
+                                            <img src="{{ url_for('static', filename=conn_profile.profile_pic) }}" alt="{{ conn_profile.full_name }}">
+                                        </div>
+                                    {% else %}
+                                        <div class="avatar-md" style="background-color: {{ conn_profile.avatar_color }}">
+                                            {{ conn_profile.avatar_text }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="item-name-details">
+                                        <h4>{{ conn_profile.full_name }}</h4>
+                                        <p>{{ conn_profile.age }} yrs • {{ conn_profile.city }}</p>
+                                        <span class="online-indicator"><span class="dot-green"></span> Connected</span>
+                                    </div>
+                                </div>
+                                <div class="contact-arrow">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% elif not admin_contact %}
+                            <div class="empty-tab-state text-center py-4">
+                                <i class="fa-solid fa-comments empty-tab-icon"></i>
+                                <p>No active connections yet. Connections are unlocked when an interest is accepted.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 4. Blocked Accounts Tab -->
+                <div class="tab-content" id="blocked-tab">
+                    <div class="tab-headline">
+                        <h3>Blocked Profiles</h3>
+                        <p class="tab-subtitle">Accounts blocked from viewing your profile or sending messages.</p>
+                    </div>
+                    <div class="divider mb-3"></div>
+
+                    {% if blocked_users %}
+                        <div class="connection-items-list">
+                            {% for b in blocked_users %}
+                            <div class="connection-item-card" id="blocked-item-{{ b.user_id }}">
+                                <div class="item-user-info">
+                                    <div class="avatar-md" style="background-color: {{ b.avatar_color or '#475569' }}">
+                                        {{ b.avatar_text or 'BL' }}
+                                    </div>
+                                    <div class="item-name-details">
+                                        <h4>{{ b.full_name }}</h4>
+                                        <p>{{ b.city }} • Blocked on {{ b.blocked_at.strftime("%d %b %Y") if b.blocked_at else 'Recently' }}</p>
+                                        <span class="badge badge-outline-danger"><i class="fa-solid fa-ban"></i> Blocked</span>
+                                    </div>
+                                </div>
+                                <div class="item-actions">
+                                    <button class="btn btn-outline btn-sm" onclick="toggleBlock({{ b.user_id }}, 'unblock')">
+                                        <i class="fa-solid fa-unlock"></i> Unblock
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-tab-state text-center py-4">
+                            <i class="fa-solid fa-user-shield empty-tab-icon"></i>
+                            <p>You haven't blocked any accounts.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Right Side: Messaging Workspace -->
+        <div class="chat-room-panel glass-card" id="chat-room-container">
+            <!-- Empty state -->
+            <div class="chat-empty-state" id="chat-empty-state">
+                <div class="chat-logo-wrapper">
+                    <i class="fa-solid fa-comments gold-accent"></i>
+                </div>
+                <h3>Secure Messaging Workspace</h3>
+                <p>Select any connection or click <strong>Helpdesk Support</strong> to open your conversation window.</p>
+                <div class="chat-security-note">
+                    <i class="fa-solid fa-lock gold-accent"></i> Private & encrypted matrimonial matchmaking channel.
+                </div>
+            </div>
+            
+            <!-- Chat Active Window -->
+            <div class="chat-active-window hidden" id="chat-active-window">
+                <div class="chat-window-header">
+                    <div class="chat-user-meta">
+                        <div class="avatar-sm" id="chat-header-avatar" style="background-color: #B76E79">EB</div>
+                        <div>
+                            <h4 id="chat-header-name">Partner Name</h4>
+                            <span class="status-sub" id="chat-header-status"><span class="dot-green"></span> Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-header-actions">
+                        <a href="#" id="view-profile-chat-btn" class="btn btn-outline btn-xs" title="View Profile">
+                            <i class="fa-solid fa-user"></i> Profile
+                        </a>
+                        <button id="remove-conn-btn" class="btn btn-outline-danger btn-xs" onclick="confirmRemoveConnection()" title="Remove Connection">
+                            <i class="fa-solid fa-user-xmark"></i> Disconnect
+                        </button>
+                        <button id="block-user-btn" class="btn btn-outline-danger btn-xs" onclick="confirmBlockUser()" title="Block User">
+                            <i class="fa-solid fa-ban"></i> Block
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="chat-messages-body" id="chat-messages-container">
+                    <!-- Dynamic message bubbles injected here -->
+                </div>
+                
+                <div class="chat-window-footer">
+                    <form id="chat-send-form" class="chat-input-form" onsubmit="sendMessage(event)">
+                        <input type="hidden" id="chat-target-id" value="">
+                        <input type="text" id="chat-message-input" placeholder="Type a message..." required autocomplete="off" class="form-control chat-input">
+                        <button type="submit" class="btn btn-primary chat-send-btn" title="Send Message">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

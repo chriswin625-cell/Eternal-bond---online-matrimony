@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Eternal Bond - Find Your Lifelong Soulmate{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-bg-overlay"></div>
+    <div class="container hero-grid">
+        <div class="hero-content">
+            <h1 class="fade-in-up">Find Your <span class="gold-text-gradient">Perfect Soulmate</span></h1>
+            <p class="hero-subtitle fade-in-up delay-1">Where premium matchmaking meets compatibility science. Designed for individuals seeking genuine, lifelong connections.</p>
+            
+            <div class="hero-features fade-in-up delay-2">
+                <div class="feat-item"><i class="fa-solid fa-circle-check gold-accent"></i> 100% Hand-Screened Profiles</div>
+                <div class="feat-item"><i class="fa-solid fa-lock gold-accent"></i> Multi-level Privacy Protection</div>
+                <div class="feat-item"><i class="fa-solid fa-award gold-accent"></i> Advanced Matching Engine</div>
+            </div>
+            
+            <div class="hero-cta fade-in-up delay-3">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Begin Your Journey</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg text-white">Login Account</a>
+            </div>
+        </div>
+        
+        <div class="hero-card-side fade-in">
+            <!-- Dynamic Preview Mock Profile Card -->
+            <div class="glass-card preview-card">
+                <div class="preview-avatar-wrapper">
+                    <div class="avatar-lg" style="background: linear-gradient(135deg, #800020, #B76E79)">EB</div>
+                    <span class="online-dot pulse"></span>
+                </div>
+                <div class="preview-info">
+                    <h3>Priya & Rohit</h3>
+                    <p class="profession">Success Story 2025</p>
+                    <p class="location"><i class="fa-solid fa-location-dot gold-accent"></i> Mumbai - Ahmedabad</p>
+                    <div class="compatibility-badge">
+                        <i class="fa-solid fa-heart gold-accent"></i> 95% Compatibility
+                    </div>
+                    <p class="preview-quote">"We met through Eternal Bond. The customized filters matched our career and family preferences perfectly!"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Counter -->
+<section class="stats-section">
+    <div class="container stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-ring"></i></div>
+            <div class="stat-number">12,500+</div>
+            <div class="stat-label">Happy Marriages</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-number">350,000+</div>
+            <div class="stat-label">Active Members</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Verified Profiles</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-heart-circle-check"></i></div>
+            <div class="stat-number">98%</div>
+            <div class="stat-label">Matching Rate</div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section id="about" class="how-it-works-section">
+    <div class="container">
+        <div class="section-title text-center">
+            <h2>Your Journey to a <span class="gold-text">Lifetime Connection</span></h2>
+            <div class="divider"></div>
+            <p class="section-subtitle">We simplify the path to finding love with four simple, secure steps.</p>
+        </div>
+        
+        <div class="steps-grid">
+            <div class="step-card">
+                <span class="step-number">01</span>
+                <h3>Create Profile</h3>
+                <p>Register in minutes, define details about your upbringing, education, lifestyle, and uploads.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-number">02</span>
+                <h3>Define Preferences</h3>
+                <p>Set specific parameters for religion, mother tongue, age range, location, and income.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-number">03</span>
+                <h3>Discover Matches</h3>
+                <p>Receive daily compatibility-ranked profile cards curated by our matching engine algorithms.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-number">04</span>
+                <h3>Connect & Chat</h3>
+                <p>Express interest. Once accepted, unlock premium secure chat room to coordinate conversations safely.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Success Stories -->
+<section id="stories" class="stories-section">
+    <div class="container">
+        <div class="section-title text-center">
+            <h2>Celebrated <span class="gold-text">Success Stories</span></h2>
+            <div class="divider"></div>
+            <p class="section-subtitle">Read how souls found their matching hearts right here.</p>
+        </div>
+        
+        <div class="stories-grid">
+            {% for story in stories %}
+            <div class="glass-card story-card">
+                <div class="story-icon-wrapper">
+                    <i class="fa-solid fa-quote-left gold-accent"></i>
+                </div>
+                <h3>{{ story.names }}</h3>
+                <p class="story-desc">"{{ story.story }}"</p>
+                <div class="story-date"><i class="fa-regular fa-calendar-check"></i> Verified Match</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Registration Banner -->
+<section id="register" class="cta-banner-section">
+    <div class="container cta-container">
+        <div class="cta-text">
+            <h2>Ready to find your partner in life?</h2>
+            <p>Join Eternal Bond today. Registration is free and takes less than 3 minutes.</p>
+        </div>
+        <div class="cta-btn-wrapper">
+            <a href="{{ url_for('register') }}" class="btn btn-gold btn-lg">Create Free Account</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

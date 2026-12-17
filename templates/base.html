@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Eternal Bond | Matrimonial Platform{% endblock %}</title>
+    
+    <!-- Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="main-header">
+        <div class="container navbar-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i class="fa-solid fa-ring gold-accent"></i>
+                <span class="brand-name">Eternal <span class="gold-text">Bond</span></span>
+            </a>
+            
+            <nav class="navbar">
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="nav-link nav-link-admin {% if 'admin' in request.path %}active{% endif %}">
+                            <i class="fa-solid fa-shield-halved"></i> Admin Portal
+                        </a>
+                    {% endif %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+                        <i class="fa-solid fa-compass"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('matches') }}" class="nav-link {% if request.path == '/matches' %}active{% endif %}">
+                        <i class="fa-solid fa-people-arrows"></i> Find Matches
+                    </a>
+                    <a href="{{ url_for('connections') }}" class="nav-link {% if request.path == '/connections' %}active{% endif %}">
+                        <i class="fa-solid fa-heart"></i> Connections
+                        {% if pending_requests_count and pending_requests_count > 0 %}
+                            <span class="badge badge-request">{{ pending_requests_count }}</span>
+                        {% endif %}
+                        {% if unread_messages_count and unread_messages_count > 0 %}
+                            <span class="badge badge-msg">{{ unread_messages_count }}</span>
+                        {% endif %}
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                    <a href="/#about" class="nav-link">About Us</a>
+                    <a href="/#stories" class="nav-link">Success Stories</a>
+                {% endif %}
+            </nav>
+
+            <div class="auth-buttons">
+                {% if session.get('user_id') %}
+                    <div class="user-menu-container">
+                        <a href="{{ url_for('my_profile') }}" class="user-menu-trigger">
+                            {% if current_profile and current_profile.profile_pic %}
+                                <div class="avatar-sm profile-pic-avatar">
+                                    <img src="{{ url_for('static', filename=current_profile.profile_pic) }}" alt="{{ session.get('full_name') }}">
+                                </div>
+                            {% elif current_profile and current_profile.avatar_text %}
+                                <div class="avatar-sm" style="background-color: {{ current_profile.avatar_color }}">
+                                    {{ current_profile.avatar_text }}
+                                </div>
+                            {% else %}
+                                <div class="avatar-sm default-avatar">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                            {% endif %}
+                            <span class="user-name-label">{{ session.get('full_name', 'My Profile').split()[0] }}</span>
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm logout-btn" title="Sign Out">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-outline">Sign In</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Join Free</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="container flash-messages-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} fade-in">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                        <span>{{ message }}</span>
+                        <button class="alert-close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="main-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="{{ url_for('index') }}" class="logo logo-footer">
+                    <i class="fa-solid fa-ring gold-accent"></i>
+                    <span>Eternal <span class="gold-text">Bond</span></span>
+                </a>
+                <p class="footer-tagline">Advanced Database Management Systems (ADBMS) Project. A full-stack matrimonial matchmaking architecture with relational integrity.</p>
+                <div class="social-links">
+                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('matches') if session.get('user_id') else url_for('login') }}">Search Profiles</a></li>
+                    <li><a href="{{ url_for('connections') if session.get('user_id') else url_for('login') }}">My Connections</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>Platform & Trust</h4>
+                <ul>
+                    <li><a href="{{ url_for('forgot_password') }}">Account Recovery</a></li>
+                    <li><a href="{{ url_for('connections') if session.get('user_id') else url_for('login') }}">Support Helpdesk</a></li>
+                    {% if session.get('role') == 'admin' %}
+                        <li><a href="{{ url_for('admin_dashboard') }}" class="gold-text"><i class="fa-solid fa-lock"></i> Admin Portal</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 Eternal Bond Matrimonial Services. Academic DBMS Implementation.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

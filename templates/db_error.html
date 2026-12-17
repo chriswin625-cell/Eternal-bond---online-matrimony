@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Setup Needed | Eternal Bond</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f0c1b;
+            --card-bg: rgba(30, 20, 50, 0.45);
+            --gold-accent: #D4AF37;
+            --rose-gold: #B76E79;
+            --text-color: #f1ecf6;
+            --text-muted: #bdaec6;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(128, 0, 32, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(46, 8, 84, 0.25) 0px, transparent 50%);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+        .error-container {
+            max-width: 600px;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .icon-circle i {
+            font-size: 2.5rem;
+            color: var(--gold-accent);
+        }
+        p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+        .diagnostic-card {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: left;
+            margin-bottom: 30px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        .diagnostic-card h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--rose-gold);
+            font-size: 1.1rem;
+        }
+        .diagnostic-card ol {
+            margin: 0;
+            padding-left: 20px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .diagnostic-card li {
+            margin-bottom: 8px;
+        }
+        .diagnostic-card code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--text-color);
+        }
+        .btn-retry {
+            background: linear-gradient(135deg, var(--rose-gold), var(--gold-accent));
+            color: #0f0c1b;
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        .btn-retry:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="icon-circle">
+            <i class="fa-solid fa-database-circle-exclamation"></i>
+        </div>
+        <h1>Database Connection Offline</h1>
+        <p>Eternal Bond is unable to connect to your MySQL database instance. Please check your local server settings.</p>
+        
+        <div class="diagnostic-card">
+            <h4><i class="fa-solid fa-screwdriver-wrench"></i> Troubleshooting Steps:</h4>
+            <ol>
+                <li>Open your <strong>XAMPP Control Panel</strong>.</li>
+                <li>Ensure the <strong>MySQL</strong> service module is running (Click the <strong>Start</strong> button).</li>
+                <li>Make sure the database parameters in your <code>.env</code> file match your settings. (Default is host: <code>localhost</code>, user: <code>root</code>, password: empty).</li>
+                <li>If this is the first execution, Python will auto-generate the database <code>eternal_bond_db</code> once MySQL starts.</li>
+            </ol>
+        </div>
+        
+        <button onclick="window.location.href='/'" class="btn-retry">
+            <i class="fa-solid fa-rotate"></i> Retry Connection
+        </button>
+    </div>
+</body>
+</html>
